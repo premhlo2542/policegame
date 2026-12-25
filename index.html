@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>SIAM GUARD เวรปฏิบัติการ</title>
+<meta name="claude:search" content="เกมยิงมุมมองบุคคลที่หนึ่งแบบต้นฉบับ เลือกเป็นตำรวจหรือทหาร ขึ้นเวรรับแจ้งเหตุ ทำภารกิจจับคนร้าย ช่วยตัวประกัน กู้ระเบิด และสะสมผลงานเลื่อนยศ เล่นได้บน PC และมือถือ A Thai police and army FPS game.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="vignette"></div>
+  <div id="flashfx"></div>
+  <div id="scope"></div>
+  <div id="crosshair"><i></i><i></i><i></i><i></i></div>
+  <div id="hitmark">✕</div>
+  <div id="objective"></div>
+  <canvas id="minimap" width="160" height="160"></canvas>
+  <div id="feed"></div>
+  <div id="announce"></div>
+  <div id="radio"></div>
+  <div id="prompt"></div>
+  <div id="progress"><b></b></div>
+  <div id="vitals">
+    <div class="bar hp"><b id="hpbar"></b><span id="hptext"></span></div>
+    <div class="bar ar"><b id="arbar"></b><span id="artext"></span></div>
+    <div id="itemsline"></div>
+  </div>
+  <div id="ammo"><span id="weaponname"></span><strong id="ammocount"></strong></div>
+  <div id="slots"></div>
+
+  <div id="touch" class="hidden">
+    <div id="stick"><i></i></div>
+    <button data-hold="fire" class="tb fire">ยิง</button>
+    <button data-hold="fire" class="tb fire2">ยิง</button>
+    <button data-tap="aim" class="tb aim">เล็ง</button>
+    <button data-tap="jump" class="tb jump">โดด</button>
+    <button data-tap="crouch" class="tb crouch">ย่อ</button>
+    <button data-tap="reload" class="tb reload">บรรจุ</button>
+    <button data-hold="interact" class="tb use">ใช้</button>
+    <button data-tap="shout" class="tb shout">สั่งหยุด</button>
+    <button data-tap="medkit" class="tb med">ยา</button>
+  </div>
+  <button id="pausebtn">❚❚</button>
+</div>
+
+<div id="menu"></div>
+<div id="modal" class="hidden"></div>
+<div id="rotate">กรุณาหมุนมือถือเป็นแนวนอน</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/models.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/world.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
