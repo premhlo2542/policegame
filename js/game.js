@@ -64,6 +64,29 @@ const Game = (() => {
     renderer.render(viewScene, viewCam);
   }
 
+  // แสดงฉากนอกภารกิจ (พิธีเลื่อนยศ) คืนฟังก์ชันสำหรับหยุด
+  function show(stage, cam, frame) {
+    let id = 0, prev = performance.now();
+    stage.environment = envMap;
+    renderer.shadowMap.needsUpdate = true;
+    const tick = now => {
+      const dt = Math.max(0, Math.min(0.05, (now - prev) / 1000));
+      prev = now;
+      frame(dt);
+      const aspect = innerWidth / innerHeight;
+      if (cam.aspect !== aspect) { cam.aspect = aspect; cam.updateProjectionMatrix(); }
+      renderer.clear();
+      renderer.render(stage, cam);
+      id = requestAnimationFrame(tick);
+    };
+    tick(prev);
+    return () => {
+      cancelAnimationFrame(id);
+      stage.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      renderer.clear();
+    };
+  }
+
   // ---------- เริ่มภารกิจ ----------
   function start(cfg) {
     const inc = cfg.incident, career = CAREERS[cfg.career];
@@ -1014,7 +1037,7 @@ const Game = (() => {
   }
 
   return {
-    init, start, resume, abort, pause, isTouch,
+    init, start, resume, abort, pause, isTouch, show,
     // ใช้สำหรับทดสอบอัตโนมัติ
     debug: { get mission() { return m; }, get world() { return world; }, update: dt => update(dt), render, fire, surrender, arrest, free, collect, damageEnemy, equip, shout, action },
   };

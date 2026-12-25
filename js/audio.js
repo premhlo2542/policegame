@@ -61,6 +61,13 @@ const Sound = (() => {
     radio() { noise(0.12, 0.08, 4000); tone(1200, 0.08, 0.08, 'square', 0.08); tone(900, 0.08, 0.1, 'square', 0.18); },
     beep() { tone(1800, 0.12, 0.07, 'square'); },
     siren() { for (let i = 0; i < 4; i++) tone(i % 2 ? 700 : 950, 0.1, 0.25, 'triangle', i * 0.25); },
+    drum() { for (let i = 0; i < 22; i++) noise(0.1 + i * 0.008, 0.07, 900, i * 0.09); },
+    fanfare() {
+      [[392, 0, 0.18], [392, 0.2, 0.18], [392, 0.4, 0.18], [523, 0.6, 0.5], [659, 1.1, 0.3], [523, 1.4, 0.3], [784, 1.7, 1.1]].forEach(([f, d, len]) => {
+        tone(f, 0.22, len, 'sawtooth', d); tone(f / 2, 0.16, len, 'triangle', d);
+      });
+      noise(0.5, 0.6, 5000, 1.7);
+    },
     win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.25, 0.3, 'triangle', i * 0.13)); },
     lose() { [392, 330, 262].forEach((f, i) => tone(f, 0.25, 0.4, 'triangle', i * 0.2)); },
   };

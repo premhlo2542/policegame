@@ -480,6 +480,10 @@ function makeHuman({ shirt, pants, head = 'hair', gun = null, vest, camo, scale 
         reach(left, V(two ? -0.08 : -0.09, 1.23, 0.2 + (two ? Math.min(weapon.userData.fore, 0.28) : 0.02)), V(1, -0.9, -0.1));
       } else if (name === 'surrender') {
         reach(right, V(-0.36, 1.86, 0.05), V(-1, -0.3, 0)); reach(left, V(0.36, 1.86, 0.05), V(1, -0.3, 0));
+      } else if (name === 'salute') {
+        reach(right, V(-0.1, 1.75, 0.13), V(-1, -0.25, 0.1)); reach(left, V(0.29, 0.86, 0.02), V(0.3, 0, -1));
+      } else if (name === 'present') {
+        reach(right, V(-0.18, 1.45, 0.5), V(-1, -0.8, 0)); reach(left, V(0.18, 1.45, 0.5), V(1, -0.8, 0));
       } else if (name === 'cuffed' || name === 'hostage') {
         reach(right, V(-0.04, 0.98, -0.2), V(-1, 0, -0.6)); reach(left, V(0.04, 0.98, -0.2), V(1, 0, -0.6));
       } else {

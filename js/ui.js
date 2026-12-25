@@ -40,7 +40,8 @@ const UI = (() => {
       return `<polygon points="${pts.join(' ')}" fill="${fill}"/>`;
     };
     let s = '';
-    if (type === 'v') for (let k = 0; k < n; k++) s += `<path d="M14 ${15 + k * 8} L28 ${23 + k * 8} L42 ${15 + k * 8}" stroke="#f0c350" stroke-width="4" fill="none"/>`;
+    const gap = Math.min(8, 32 / n), top = n > 4 ? 8 : 15;
+    if (type === 'v') for (let k = 0; k < n; k++) s += `<path d="M14 ${top + k * gap} L28 ${top + 8 + k * gap} L42 ${top + k * gap}" stroke="#f0c350" stroke-width="${Math.min(4, gap - 1.5)}" fill="none"/>`;
     if (type === 'bar') s = '<rect x="13" y="24" width="30" height="8" fill="#f0c350"/>' + star(28, 15, 7);
     if (type === 's') for (let k = 0; k < n; k++) s += star(28, 28 + (k - (n - 1) / 2) * 15, 8);
     if (type === 'c' || type === 'g') {
@@ -110,7 +111,7 @@ const UI = (() => {
   function fillBoard() { while (shift.list.length < 3) { const n = shift.list.length; newIncident(); if (shift.list.length === n) break; } }
 
   function tick() {
-    if (!shift || current || !$('modal').classList.contains('hidden')) return;
+    if (!shift || current || Ceremony.active || !$('modal').classList.contains('hidden')) return;
     let changed = false;
     shift.list = shift.list.filter(x => --x.left > 0 || !(changed = true));
     if (changed || shift.list.length < 3) { fillBoard(); Sound.radio(); if (tab === 'duty') station(); return; }
@@ -171,7 +172,8 @@ const UI = (() => {
   }
 
   function rankTab(r) {
-    return '<div class="ranklist">' + CAREERS[save.career].ranks.map(([ab, full], i) =>
+    const replay = r ? '<p style="margin-bottom:10px"><button class="primary" data-do="replay">🎬 ชมพิธีประดับยศล่าสุด</button></p>' : '';
+    return replay + '<div class="ranklist">' + CAREERS[save.career].ranks.map(([ab, full], i) =>
       `<div class="rankrow ${i === r ? 'now' : i > r ? 'locked' : ''}">${insignia(save.career, i)}<div><b>${ab}</b> ${full}<br><span class="muted">ผลงาน ${fmt(RANK_MERIT[i])}</span></div></div>`).join('') + '</div>';
   }
 
@@ -208,6 +210,7 @@ const UI = (() => {
         <div class="row"><button class="primary" data-do="ok">ตกลง</button></div>`, { ok: () => { closeModal(); promotion(before); } });
       station();
     },
+    replay: () => { const r = rankOf(save.merit); ceremony(r - 1, r, station); },
     buddy: () => { save.useBuddy = !save.useBuddy; persist(); station(); },
     accept: i => {
       const entry = shift.list[+i];
@@ -326,21 +329,25 @@ const UI = (() => {
       <table>${lines.map(([n, me, mo]) => `<tr><td>${n}</td><td>${me ? (me > 0 ? '+' : '') + me + ' ผลงาน' : ''} ${mo ? '฿' + fmt(mo) : ''}</td></tr>`).join('')}</table>
       <div class="row">${res.win ? '' : '<button data-do="retry">ลองอีกครั้ง</button>'}<button class="primary" data-do="ok">กลับสถานี</button></div>`, {
       ok: () => { closeModal(); promotion(before); },
-      retry: () => { closeModal(); begin(inc); },
+      retry: () => { closeModal(); promotion(before, () => begin(inc)); },
     });
   }
 
-  function promotion(before) {
+  // เลื่อนยศ: จ่ายรางวัลก่อน แล้วเล่นฉากพิธี
+  function promotion(before, then) {
     const r = rankOf(save.merit);
-    if (r <= before) return;
-    const c = CAREERS[save.career];
-    Sound.win();
-    modal(`<h2>🎉 ประกาศเลื่อนยศ</h2>${insignia(save.career, r)}<h2>${c.ranks[r][1]} (${c.ranks[r][0]})</h2>
-      <p class="muted">ได้รับเงินรางวัล ฿${fmt((r - before) * 500)} และปลดล็อกของใหม่ในคลังแสง</p><div class="row"><button class="primary" data-do="ok">รับคำสั่ง</button></div>`,
-    { ok: () => { closeModal(); station(); } });
+    if (r <= before) { if (then) then(); return; }
     save.money += (r - before) * 500;
     persist();
     station();
+    ceremony(before, r, () => {
+      modal(`<h2>🎉 ได้รับเลื่อนยศ</h2>${insignia(save.career, r)}<h2>${CAREERS[save.career].ranks[r][1]}</h2>
+        <p class="muted">เงินรางวัล ฿${fmt((r - before) * 500)} และปลดล็อกของใหม่ในคลังแสง</p><div class="row"><button class="primary" data-do="ok">ตกลง</button></div>`,
+      { ok: () => { closeModal(); station(); if (then) then(); } });
+    });
+  }
+  function ceremony(from, to, onDone) {
+    Ceremony.play({ career: save.career, from, to, onDone });
   }
 
   function boot(data) {
@@ -355,5 +362,5 @@ const UI = (() => {
   if (hot && hot.snapshot) hot.snapshot(() => ({ save }));
   if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
 
-  return { get save() { return save; }, handlers, station, rankOf };
+  return { get save() { return save; }, handlers, station, rankOf, insignia };
 })();
